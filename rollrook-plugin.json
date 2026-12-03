@@ -1,0 +1,731 @@
+{
+  "id": "rollrook.finance",
+  "name": "Finance",
+  "version": "1.0.0",
+  "description": "Your bank accounts, cards and wallets, with transactions read from their notification mail, tags, people and charts.",
+  "publisher": "rollrook",
+  "icon": "icon.svg",
+  "views": [
+    {
+      "id": "page",
+      "slot": "sidebar",
+      "entry": "page.html",
+      "title": "Finance",
+      "icon": "icon.svg"
+    },
+    {
+      "id": "dock",
+      "slot": "dock",
+      "entry": "dock.html",
+      "title": "Finance",
+      "icon": "icon.svg"
+    },
+    {
+      "id": "settings",
+      "slot": "settings",
+      "entry": "settings.html",
+      "height": 260
+    },
+    {
+      "id": "worker",
+      "slot": "background",
+      "entry": "background.html"
+    }
+  ],
+  "settings": [
+    {
+      "key": "fetch_interval",
+      "type": "enum",
+      "title": "Read notification mail",
+      "default": "daily",
+      "options": [
+        {
+          "value": "off",
+          "title": "Only when asked"
+        },
+        {
+          "value": "hourly",
+          "title": "Every hour"
+        },
+        {
+          "value": "every_6_hours",
+          "title": "Every 6 hours"
+        },
+        {
+          "value": "daily",
+          "title": "Every day"
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "raven",
+    "people.read"
+  ],
+  "contributes": {
+    "raven": {
+      "tools": [
+        {
+          "name": "list_accounts",
+          "description": "List the user's bank accounts, cards and online wallets with their ids, kinds, institutions, masked numbers, currencies, current balances (negative is owed on a card), card details, the mail senders watched and how far their mail was read, and the net balance per currency. Call it first to find an account's id.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "include_archived": {
+                "type": "boolean",
+                "description": "Include archived accounts. Defaults to false."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "add_account",
+          "description": "Add a bank account, a card or an online wallet. A card may belong to a bank account (parent_account). The opening balance is what it held on the opening date; for a credit card, what is owed, as a negative number.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "bank",
+                  "card",
+                  "wallet"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "description": "What the user calls it, such as Everyday or Rewards Visa."
+              },
+              "institution": {
+                "type": "string",
+                "description": "The bank, the card's issuer, or the wallet's provider, such as PayPal."
+              },
+              "number": {
+                "type": "string",
+                "description": "The account, card or wallet number, if the user gives it. It is kept privately and only ever shown masked."
+              },
+              "currency": {
+                "type": "string",
+                "description": "ISO 4217, such as SGD or USD."
+              },
+              "opening_balance": {
+                "type": "number",
+                "description": "Its balance on the opening date; negative for what a card owes. 0 by default."
+              },
+              "opening_date": {
+                "type": "string",
+                "description": "The day the opening balance is from, YYYY-MM-DD. Today by default."
+              },
+              "parent_account": {
+                "type": "string",
+                "description": "For a card: the bank account it belongs to. An account's id, its exact name, or the last digits of its number."
+              },
+              "mail_senders": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The addresses or domains its notification mail comes from."
+              },
+              "network": {
+                "type": "string",
+                "enum": [
+                  "visa",
+                  "mastercard",
+                  "amex",
+                  "unionpay",
+                  "jcb",
+                  "discover",
+                  "other"
+                ],
+                "description": "A card's network."
+              },
+              "card_type": {
+                "type": "string",
+                "enum": [
+                  "credit",
+                  "debit"
+                ],
+                "description": "credit borrows against a limit; debit spends from the bank account."
+              },
+              "credit_limit": {
+                "type": "number",
+                "description": "A credit card's limit, in its currency."
+              },
+              "statement_day": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 31,
+                "description": "The day of the month a credit card's statement closes."
+              },
+              "due_day": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 31,
+                "description": "The day of the month a credit card's bill is due."
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "name",
+              "currency"
+            ]
+          }
+        },
+        {
+          "name": "update_account",
+          "description": "Change an account: its name, institution, number, currency (only while it has no transactions), opening balance or date, the bank account a card belongs to, card details, the mail senders watched, or whether it is archived. To correct its balance, use adjust_balance instead. Only the fields given change.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "account": {
+                "type": "string",
+                "description": "An account's id, its exact name, or the last digits of its number."
+              },
+              "name": {
+                "type": "string"
+              },
+              "institution": {
+                "type": "string"
+              },
+              "number": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "opening_balance": {
+                "type": "number"
+              },
+              "opening_date": {
+                "type": "string",
+                "description": "YYYY-MM-DD."
+              },
+              "parent_account": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The bank account a card belongs to; null for none."
+              },
+              "mail_senders": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "archived": {
+                "type": "boolean",
+                "description": "Archived accounts leave the lists and the balances."
+              },
+              "network": {
+                "type": "string",
+                "enum": [
+                  "visa",
+                  "mastercard",
+                  "amex",
+                  "unionpay",
+                  "jcb",
+                  "discover",
+                  "other"
+                ],
+                "description": "A card's network."
+              },
+              "card_type": {
+                "type": "string",
+                "enum": [
+                  "credit",
+                  "debit"
+                ],
+                "description": "credit borrows against a limit; debit spends from the bank account."
+              },
+              "credit_limit": {
+                "type": "number",
+                "description": "A credit card's limit, in its currency."
+              },
+              "statement_day": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 31,
+                "description": "The day of the month a credit card's statement closes."
+              },
+              "due_day": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 31,
+                "description": "The day of the month a credit card's bill is due."
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "account"
+            ]
+          }
+        },
+        {
+          "name": "adjust_balance",
+          "description": "Correct an account's balance, as when the bank shows a different figure. It records a correction in the ledger for the difference, so the history stays explainable; corrections never count as spending or income.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "account": {
+                "type": "string",
+                "description": "An account's id, its exact name, or the last digits of its number."
+              },
+              "balance": {
+                "type": "number",
+                "description": "What the balance should be."
+              },
+              "change": {
+                "type": "number",
+                "description": "Or the change to make, signed."
+              },
+              "at": {
+                "type": "string",
+                "description": "The moment the balance is from. ISO 8601 in the Mac's time zone: a date (2026-12-05) or a date and time (2026-12-05T14:30). Now by default."
+              },
+              "note": {
+                "type": "string",
+                "description": "Why, short."
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "account"
+            ]
+          }
+        },
+        {
+          "name": "delete_account",
+          "description": "Delete an account with its cards and all their transactions. The user approves it first. Prefer archiving with update_account for an account that was closed.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "account": {
+                "type": "string",
+                "description": "An account's id, its exact name, or the last digits of its number."
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "account"
+            ]
+          },
+          "confirm": true
+        },
+        {
+          "name": "list_transactions",
+          "description": "Find transactions, newest first, each with its id, account, kind, signed amount (negative is money out), time, merchant, category, participants and note. untagged_only finds those still without a category.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "account": {
+                "type": "string",
+                "description": "An account's id, its exact name, or the last digits of its number."
+              },
+              "from": {
+                "type": "string",
+                "description": "At or after this moment. ISO 8601 in the Mac's time zone: a date (2026-12-05) or a date and time (2026-12-05T14:30)."
+              },
+              "to": {
+                "type": "string",
+                "description": "Before the end of this moment; a date alone takes the whole day. ISO 8601 in the Mac's time zone: a date (2026-12-05) or a date and time (2026-12-05T14:30)."
+              },
+              "category": {
+                "type": "string",
+                "description": "A category's name or id."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "expense",
+                  "income",
+                  "refund",
+                  "transfer",
+                  "correction"
+                ]
+              },
+              "untagged_only": {
+                "type": "boolean",
+                "description": "Only transactions without a category."
+              },
+              "text": {
+                "type": "string",
+                "description": "Only those whose merchant, note or participants contain this, ignoring case."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "description": "The most to return; 100 by default."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "add_transaction",
+          "description": "Record one transaction the user tells you about on an account.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "account": {
+                "type": "string",
+                "description": "An account's id, its exact name, or the last digits of its number."
+              },
+              "amount": {
+                "type": "number",
+                "description": "How much, as a positive number in the account's currency; for a correction, the signed change."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "expense",
+                  "income",
+                  "refund",
+                  "transfer",
+                  "correction"
+                ],
+                "description": "expense (the default), income, refund (money back from a purchase), transfer (to another of the user's own accounts, with to_account) or correction."
+              },
+              "occurred_at": {
+                "type": "string",
+                "description": "When it happened. ISO 8601 in the Mac's time zone: a date (2026-12-05) or a date and time (2026-12-05T14:30). Defaults to now."
+              },
+              "merchant": {
+                "type": "string",
+                "description": "The shop, payer or payee, as the user would recognise it."
+              },
+              "category": {
+                "type": "string",
+                "description": "A category's name or id, from list_categories."
+              },
+              "participants": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Who it was with or for: names from People, as the user mentions them, or any names."
+              },
+              "note": {
+                "type": "string",
+                "description": "What it was for, short."
+              },
+              "to_account": {
+                "type": "string",
+                "description": "For a transfer: the user's account the money went to. An account's id, its exact name, or the last digits of its number."
+              },
+              "to_amount": {
+                "type": "number",
+                "description": "For a transfer between currencies: what arrived, in that account's currency."
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "account",
+              "amount"
+            ]
+          }
+        },
+        {
+          "name": "record_transactions",
+          "description": "Record transactions read from mail on one account. Each may carry the mail message's id; it skips any already recorded (the same message and amount, the other side of a transfer, or the same charge at the same time), so recording again is safe. Returns what was added and what was skipped.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "account": {
+                "type": "string",
+                "description": "An account's id, its exact name, or the last digits of its number."
+              },
+              "transactions": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "amount": {
+                      "type": "number",
+                      "description": "How much, as a positive number in the account's currency; for a correction, the signed change."
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "expense",
+                        "income",
+                        "refund",
+                        "transfer",
+                        "correction"
+                      ],
+                      "description": "expense (the default), income, refund (money back from a purchase), transfer (to another of the user's own accounts, with to_account) or correction."
+                    },
+                    "occurred_at": {
+                      "type": "string",
+                      "description": "When it happened. ISO 8601 in the Mac's time zone: a date (2026-12-05) or a date and time (2026-12-05T14:30). Defaults to now."
+                    },
+                    "merchant": {
+                      "type": "string",
+                      "description": "The shop, payer or payee, as the user would recognise it."
+                    },
+                    "category": {
+                      "type": "string",
+                      "description": "A category's name or id, from list_categories."
+                    },
+                    "participants": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Who it was with or for: names from People, as the user mentions them, or any names."
+                    },
+                    "note": {
+                      "type": "string",
+                      "description": "What it was for, short."
+                    },
+                    "to_account": {
+                      "type": "string",
+                      "description": "For a transfer: the user's account the money went to. An account's id, its exact name, or the last digits of its number."
+                    },
+                    "to_amount": {
+                      "type": "number",
+                      "description": "For a transfer between currencies: what arrived, in that account's currency."
+                    },
+                    "message_id": {
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "The id of the mail message it was read from, from search_mail."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "amount"
+                  ]
+                }
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "account",
+              "transactions"
+            ]
+          }
+        },
+        {
+          "name": "update_transaction",
+          "description": "Change a transaction: tag it with a category, set who it was with, add a note, or fix its amount, kind, time, merchant or account. Set category or note to null to clear it. Only the fields given change.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The transaction's id, from list_transactions."
+              },
+              "account": {
+                "type": "string",
+                "description": "An account's id, its exact name, or the last digits of its number."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "expense",
+                  "income",
+                  "refund",
+                  "transfer",
+                  "correction"
+                ]
+              },
+              "amount": {
+                "type": "number",
+                "description": "A positive number; for a correction, the signed change."
+              },
+              "occurred_at": {
+                "type": "string",
+                "description": "ISO 8601 in the Mac's time zone: a date (2026-12-05) or a date and time (2026-12-05T14:30)."
+              },
+              "merchant": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "category": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "A category's name or id; null clears it."
+              },
+              "participants": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Who it was with or for; replaces those set. [] clears them."
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "to_account": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "For a transfer: the account it went to."
+              },
+              "to_amount": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "id"
+            ]
+          }
+        },
+        {
+          "name": "delete_transaction",
+          "description": "Delete one transaction (id) or several (ids). The user approves it first.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "A transaction's id."
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "confirm": true
+        },
+        {
+          "name": "restore_deleted",
+          "description": "Bring back what delete_account or delete_transaction removed, by the trash id in its undo.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "trash_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "trash_id"
+            ]
+          }
+        },
+        {
+          "name": "list_categories",
+          "description": "List the categories (tags) with their ids and how many transactions each has, and how many have none.",
+          "input": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "add_category",
+          "description": "Add a category. Only when the user asks for one, or none of the existing ones fits and the user agrees.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ]
+          }
+        },
+        {
+          "name": "spending_summary",
+          "description": "Sum spending and income for a day, week or month (or from and to), in one currency, beside the period before: totals, the change in percent, spending by category, by account and by merchant, and how many transactions have no category. Spending is expenses less refunds; transfers between the user's own accounts and corrections are left out.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "period": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "week",
+                  "month"
+                ],
+                "description": "month by default; weeks start on Monday."
+              },
+              "date": {
+                "type": "string",
+                "description": "A day inside the period; today by default. YYYY-MM-DD."
+              },
+              "from": {
+                "type": "string",
+                "description": "Instead of a period: the first moment. ISO 8601 in the Mac's time zone: a date (2026-12-05) or a date and time (2026-12-05T14:30)."
+              },
+              "to": {
+                "type": "string",
+                "description": "With from: the end; a date alone takes the whole day. ISO 8601 in the Mac's time zone: a date (2026-12-05) or a date and time (2026-12-05T14:30)."
+              },
+              "currency": {
+                "type": "string",
+                "description": "Which currency; the one most used by default."
+              },
+              "account": {
+                "type": "string",
+                "description": "One account only. An account's id, its exact name, or the last digits of its number."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "fetch_plan",
+          "description": "Plan reading new bank, card and wallet notification mail: each account with mail senders, the last digits notifications quote, the moment to read from, and the steps to follow with search_mail, read_mail, record_transactions and mark_fetched. Call it whenever the user asks to fetch, import or sync transactions from mail.",
+          "input": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "mark_fetched",
+          "description": "Note that an account's mail was read through a moment, so the next read starts from there. Call it for each account after reading, also when nothing was found.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "account": {
+                "type": "string",
+                "description": "An account's id, its exact name, or the last digits of its number."
+              },
+              "through": {
+                "type": "string",
+                "description": "The time of the newest message read for it. ISO 8601 in the Mac's time zone: a date (2026-12-05) or a date and time (2026-12-05T14:30)."
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "account"
+            ]
+          }
+        }
+      ],
+      "skill": "skill.md"
+    }
+  },
+  "minRollRook": "0.7.4",
+  "repository": "https://github.com/rollrook-ai/rollrook-plugin-finance"
+}

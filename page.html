@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Finance</title>
+  </head>
+  <body class="page-body">
+    <div class="page">
+      <aside id="accounts" aria-label="Accounts"></aside>
+      <main class="main-pane">
+        <header class="page-header">
+          <span id="tabs"></span>
+          <span class="rr-grow"></span>
+          <span id="period"></span>
+          <span id="unit"></span>
+          <span class="rr-grow"></span>
+          <span id="currency"></span>
+          <span id="fetch"></span>
+          <span id="add"></span>
+        </header>
+        <div id="filters" class="filter-bar"></div>
+        <div id="overview" class="content-scroller"></div>
+        <div id="transactions" class="content-scroller list-scroller" aria-label="Transactions"></div>
+      </main>
+      <section id="detail" aria-label="Transaction"></section>
+    </div>
+    <script type="module" src="/src/page.ts"></script>
+  </body>
+</html>
