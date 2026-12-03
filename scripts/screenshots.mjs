@@ -21,7 +21,6 @@ class ScreenshotRun {
 
     static PAGE_SIZE = { width: 1320, height: 860 };
 
-    static DOCK_SIZE = { width: 360, height: 760 };
 
     static TOOLBAR_TAG = "rollrook-mock-host";
 
@@ -105,9 +104,6 @@ class ScreenshotRun {
         await ScreenshotRun.settle(overview);
         await ScreenshotRun.save(overview, `transactions-${scheme}`);
         await overview.context().close();
-        const dock = await ScreenshotRun.open(browser, base_url, scheme, "dock.html", ScreenshotRun.DOCK_SIZE);
-        await ScreenshotRun.save(dock, `dock-${scheme}`);
-        await dock.context().close();
     }
 }
 

@@ -1,7 +1,7 @@
 {
   "id": "rollrook.finance",
   "name": "Finance",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Your bank accounts, cards and wallets, with transactions read from their notification mail, tags, people and charts.",
   "publisher": "rollrook",
   "icon": "icon.svg",
@@ -10,13 +10,6 @@
       "id": "page",
       "slot": "sidebar",
       "entry": "page.html",
-      "title": "Finance",
-      "icon": "icon.svg"
-    },
-    {
-      "id": "dock",
-      "slot": "dock",
-      "entry": "dock.html",
       "title": "Finance",
       "icon": "icon.svg"
     },

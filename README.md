@@ -10,11 +10,6 @@ Finance for RollRook: your bank accounts, cards and online wallets in one place,
 
 ![The transactions, one open to tag and add people](screenshots/transactions-light.png)
 
-<p>
-  <img src="screenshots/dock-light.png" alt="The dock" width="300">
-  <img src="screenshots/dock-dark.png" alt="The dock in the dark theme" width="300">
-</p>
-
 ## Usage
 
 Add an account with the addresses its bank's notifications come from, and press Fetch, or let it read on the schedule set in Settings. Ask the assistant things like "what did I spend on dining this month", "tag yesterday's dinner with Mia" or "my Everyday balance is 8,120.40".
@@ -27,7 +22,7 @@ To build it:
     npm run dev          # the views in a browser, against the SDK's mock host and made-up demo accounts
     npm test
     npm run build        # dist/, the plugin folder RollRook loads
-    npm run pack         # rollrook.finance-1.0.0.rrplugin
+    npm run pack         # rollrook.finance-1.0.1.rrplugin
     npm run screenshots  # screenshots/, rendered from the demo in a headless browser
 
 It depends on [@rollrook-ai/sdk](https://github.com/rollrook-ai/rollrook-sdk) and its command line from npm. See the SDK's [protocol](https://github.com/rollrook-ai/rollrook-sdk/blob/main/docs/protocol.md) for how views and the assistant's tools work.
